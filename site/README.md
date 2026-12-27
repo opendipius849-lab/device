@@ -4,8 +4,9 @@ A self-contained, black-glass marketing and documentation page for Device Activi
 Tracker. Plain HTML, CSS and JavaScript — no framework, no build step, no tracking,
 no network calls at runtime.
 
-**This folder is additive.** It does not change the tracker application in `src/` or
-`client/`, and nothing in the app imports it.
+**This folder is the only change.** No file outside `site/` is added, edited or
+moved; the tracker application in `src/` and `client/`, the root Dockerfile,
+Compose file, `fly.toml` and README all stay exactly as they were.
 
 ## What is inside
 
@@ -40,19 +41,14 @@ python3 -m http.server 8080
 
 ### Railway
 
-Railway builds the repository root unless told otherwise. The repo therefore
-carries a root `railway.json` plus `Dockerfile.site`, which build this folder's
-static site with nginx on port 8080. A plain deploy of the repo is enough:
+Railway builds the repository root unless the service is pointed elsewhere. The
+root build is the backend, which answers `Cannot GET /`, so set the service's
+root directory to `site/` — a dashboard setting, with no repository changes:
 
-- Connect the repository → Railway rebuilds on each push.
-- The generated domain serves the site on port `8080`.
+1. Service → Settings → **Root Directory**: `site`
+2. Networking → **Generate Domain**, target port `8080`
 
-If a domain answers **`Cannot GET /`**, that service is running the backend image
-(the root `Dockerfile`, Express on 3001). Either redeploy the latest commit, or
-point the service at this folder: **Service → Settings → Root Directory: `site`**,
-then **Networking → Generate Domain**, target port `8080`.
-
-Alternative with the CLI:
+Or with the CLI:
 
 ```bash
 npm i -g @railway/cli
@@ -62,8 +58,8 @@ railway init
 railway up
 ```
 
-To go back to deploying the backend from the repository root instead, delete the
-root `railway.json` and `Dockerfile.site`.
+`site/railway.json` pins the Dockerfile builder and a `/` health check. If a
+domain still answers `Cannot GET /`, the service is building the repository root.
 
 ### Fly.io
 
@@ -92,12 +88,6 @@ root backend image over the site.
 docker build -t dat-site ./site
 docker run --rm -p 8080:8080 dat-site
 ```
-
-### GitHub Pages
-
-The workflow at `.github/workflows/pages.yml` publishes this folder on pushes to
-`master`/`main`. Enable it once under **Settings → Pages → Source: GitHub Actions**.
-Until Pages is enabled the workflow exits with a notice instead of failing.
 
 ## Why the earlier Fly.io deploy showed no website
 

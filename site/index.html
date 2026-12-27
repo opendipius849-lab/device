@@ -666,7 +666,6 @@
           <button class="tab" role="tab" aria-selected="false" aria-controls="tab-docker" id="tabbtn-docker" data-tab="docker">Docker</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="tab-railway" id="tabbtn-railway" data-tab="railway">Railway</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="tab-fly" id="tabbtn-fly" data-tab="fly">Fly.io</button>
-          <button class="tab" role="tab" aria-selected="false" aria-controls="tab-pages" id="tabbtn-pages" data-tab="pages">GitHub Pages</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="tab-app" id="tabbtn-app" data-tab="app">Full app</button>
         </div>
 
@@ -689,22 +688,18 @@ docker run --rm -p 8080:8080 dat-site</code><button class="copy-btn" type="butto
 
           <div class="tab-panel glass" role="tabpanel" id="tab-railway" aria-labelledby="tabbtn-railway" data-tabpanel="railway" hidden>
             <h3>Railway</h3>
-            <p>Railway builds the repository root by default. The root <code class="inline-code">railway.json</code> and <code class="inline-code">Dockerfile.site</code> make that build serve this site, so a normal deploy is enough — no dashboard changes needed.</p>
-            <pre class="code"><code># Option A — deploy the repo as it is
-# Pushing to the connected branch rebuilds the service,
-# and nginx serves the site on the generated domain (port 8080).
-
-# Option B — choose the folder in the dashboard
+            <p>Railway builds the repository root by default — that is the backend, and it answers <strong>“Cannot GET /”</strong>. Point the service at this folder instead. It is a dashboard setting, so no repository files need to change.</p>
+            <pre class="code"><code># Dashboard
 # Service → Settings → Root Directory: site
 # Networking → Generate Domain (target port 8080)
 
-# Option C — CLI
+# CLI
 npm i -g @railway/cli
 cd site
 railway login
 railway init
 railway up</code><button class="copy-btn" type="button" aria-label="Copy commands">Copy</button></pre>
-            <p class="fine">If your domain still answers <strong>“Cannot GET /”</strong>, the service is building the backend image on port 3001 instead: redeploy the latest commit, or set its Root Directory to <code class="inline-code">site</code>.</p>
+            <p class="fine">The bundled <code class="inline-code">site/railway.json</code> pins the Dockerfile builder and sets a health check on <code class="inline-code">/</code>. If your domain still answers “Cannot GET /”, the service is still building the repository root.</p>
           </div>
 
           <div class="tab-panel glass" role="tabpanel" id="tab-fly" aria-labelledby="tabbtn-fly" data-tabpanel="fly" hidden>
@@ -722,14 +717,6 @@ fly open</code><button class="copy-btn" type="button" aria-label="Copy commands"
   auto_stop_machines = "stop"
   auto_start_machines = true
   min_machines_running = 0</code><button class="copy-btn" type="button" aria-label="Copy config">Copy</button></pre>
-          </div>
-
-          <div class="tab-panel glass" role="tabpanel" id="tab-pages" aria-labelledby="tabbtn-pages" data-tabpanel="pages" hidden>
-            <h3>GitHub Pages — free, zero config</h3>
-            <p>The repository includes a workflow that publishes <code class="inline-code">/site</code> on every push to <code class="inline-code">main</code>. Enable it once under <strong>Settings → Pages → Source: GitHub Actions</strong>.</p>
-            <pre class="code"><code># after the workflow runs
-https://&lt;your-username&gt;.github.io/device-activity-tracker/</code><button class="copy-btn" type="button" aria-label="Copy URL pattern">Copy</button></pre>
-            <p class="fine">All navigation is hash-based, so no server rewrites are needed.</p>
           </div>
 
           <div class="tab-panel glass" role="tabpanel" id="tab-app" aria-labelledby="tabbtn-app" data-tabpanel="app" hidden>
@@ -757,8 +744,6 @@ docker compose up --build
             <li><span>site/assets/example.png</span><em>interface screenshot</em></li>
             <li><span>site/Dockerfile · nginx.conf</span><em>static container on :8080</em></li>
             <li><span>site/railway.json · fly.toml</span><em>platform configs</em></li>
-            <li><span>railway.json · Dockerfile.site</span><em>makes a root Railway build serve the site</em></li>
-            <li><span>.github/workflows/pages.yml</span><em>optional Pages deploy</em></li>
           </ul>
         </div>
       </div>
