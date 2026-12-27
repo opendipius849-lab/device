@@ -71,6 +71,7 @@ docker run --rm -p 8080:8080 dat-site
 
 The workflow at `.github/workflows/pages.yml` publishes this folder on pushes to
 `master`/`main`. Enable it once under **Settings → Pages → Source: GitHub Actions**.
+Until Pages is enabled the workflow exits with a notice instead of failing.
 
 ## Why the earlier Fly.io deploy showed no website
 
