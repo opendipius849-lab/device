@@ -1,0 +1,87 @@
+# Landing page
+
+A self-contained, black-glass marketing and documentation page for Device Activity
+Tracker. Plain HTML, CSS and JavaScript — no framework, no build step, no tracking,
+no network calls at runtime.
+
+**This folder is additive.** It does not change the tracker application in `src/` or
+`client/`, and nothing in the app imports it.
+
+## What is inside
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | All six views (Overview, Mechanism, Live demo, Findings, Deploy, Ethics) |
+| `assets/style.css` | Design system, glass surfaces, responsive layout, motion |
+| `assets/app.js` | Hash router, canvas background, RTT charts, simulation, ⌘K palette |
+| `assets/example.png` | Screenshot of the real React dashboard |
+| `Dockerfile`, `nginx.conf` | Static nginx image on port 8080 |
+| `railway.json` | Railway Dockerfile builder + health check |
+| `fly.toml` | Fly.io machine config for the static site |
+
+Navigation is hash-based (`#/overview`, `#/mechanism`, `#/demo`, `#/findings`,
+`#/deploy`, `#/ethics`), so any static host works without rewrite rules.
+
+## Preview locally
+
+```bash
+cd site
+python3 -m http.server 8080
+# → http://localhost:8080
+```
+
+## Deploy
+
+### Railway
+
+1. New Project → Deploy from GitHub repo.
+2. Service → Settings → **Root Directory**: `site`.
+3. Networking → **Generate Domain**, target port `8080`.
+
+Or with the CLI:
+
+```bash
+npm i -g @railway/cli
+cd site
+railway login
+railway init
+railway up
+```
+
+### Fly.io
+
+Run from this folder so Fly uses the corrected port and Dockerfile:
+
+```bash
+cd site
+fly auth login
+fly launch --no-deploy --copy-config --name dat-site-<your-name>
+fly deploy
+fly open
+```
+
+### Docker anywhere
+
+```bash
+docker build -t dat-site ./site
+docker run --rm -p 8080:8080 dat-site
+```
+
+### GitHub Pages
+
+The workflow at `.github/workflows/pages.yml` publishes this folder on pushes to
+`master`/`main`. Enable it once under **Settings → Pages → Source: GitHub Actions**.
+
+## Why the earlier Fly.io deploy showed no website
+
+The repository-root `fly.toml` routes traffic to `internal_port = 8080`, while the
+root `Dockerfile` builds only the TypeScript backend, exposes `3001`, and never builds
+the React client. The machine came up serving an API, so there was no page to load.
+Use this folder's config (nginx on 8080) for the landing page, and `docker compose`
+or a multi-stage image if you want to host the actual tracker.
+
+## Content rules
+
+The page presents the project as security research. Keep the disclaimers, the ethics
+view and the "simulated data" labels in place if you edit copy. The demo generates
+numbers in the browser only — it must never call a real tracker backend.
