@@ -11,7 +11,7 @@ no network calls at runtime.
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | All six views (Overview, Mechanism, Live demo, Findings, Deploy, Ethics) |
+| `index.html` | All ten views (Overview, Documentation, Live demo, Findings, Deploy, Mechanism, API reference, FAQ, Community, Ethics) |
 | `assets/style.css` | Design system, glass surfaces, responsive layout, motion |
 | `assets/app.js` | Hash router, canvas background, RTT charts, simulation, ⌘K palette |
 | `assets/example.png` | Screenshot of the real React dashboard |
@@ -19,8 +19,14 @@ no network calls at runtime.
 | `railway.json` | Railway Dockerfile builder + health check |
 | `fly.toml` | Fly.io machine config for the static site |
 
-Navigation is hash-based (`#/overview`, `#/mechanism`, `#/demo`, `#/findings`,
-`#/deploy`, `#/ethics`), so any static host works without rewrite rules.
+Navigation is hash-based (`#/overview`, `#/docs`, `#/demo`, `#/findings`,
+`#/deploy`, `#/mechanism`, `#/api`, `#/faq`, `#/community`, `#/ethics`), so any
+static host works without rewrite rules.
+
+The Documentation view has a sticky section index with scroll-spy and in-page
+anchors. The API view documents every Socket.IO event, payload and field used by
+the backend. The FAQ uses native `<details>` accordions, and the command palette
+(Cmd/Ctrl+K) indexes every page.
 
 ## Preview locally
 
