@@ -48,11 +48,43 @@
 
     <nav class="nav-links" id="navLinks" aria-label="Primary">
       <a href="#/overview" data-route="overview">Overview</a>
-      <a href="#/mechanism" data-route="mechanism">Mechanism</a>
+      <a href="#/docs" data-route="docs">Docs</a>
       <a href="#/demo" data-route="demo">Live demo</a>
       <a href="#/findings" data-route="findings">Findings</a>
       <a href="#/deploy" data-route="deploy">Deploy</a>
-      <a href="#/ethics" data-route="ethics">Ethics</a>
+      <div class="nav-more" id="navMore">
+        <button class="nav-more-btn" id="moreBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="moreMenu">
+          More
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="more-menu glass" id="moreMenu" hidden>
+          <a href="#/mechanism" data-route="mechanism">
+            <span class="mm-icon">06</span>
+            <span><strong>Mechanism</strong><small>Probe → ACK → threshold</small></span>
+          </a>
+          <a href="#/api" data-route="api">
+            <span class="mm-icon">07</span>
+            <span><strong>API reference</strong><small>Every Socket.IO event</small></span>
+          </a>
+          <a href="#/faq" data-route="faq">
+            <span class="mm-icon">08</span>
+            <span><strong>FAQ</strong><small>Short, direct answers</small></span>
+          </a>
+          <a href="#/community" data-route="community">
+            <span class="mm-icon">09</span>
+            <span><strong>Community</strong><small>Contribute &amp; cite</small></span>
+          </a>
+          <a href="#/ethics" data-route="ethics">
+            <span class="mm-icon">10</span>
+            <span><strong>Ethics</strong><small>Consent &amp; disclaimer</small></span>
+          </a>
+          <div class="mm-sep"></div>
+          <a href="https://github.com/opendipius849-lab/device-activity-tracker" target="_blank" rel="noopener noreferrer">
+            <span class="mm-icon">↗</span>
+            <span><strong>GitHub</strong><small>Source, issues, license</small></span>
+          </a>
+        </div>
+      </div>
     </nav>
 
     <div class="nav-actions">
@@ -73,10 +105,14 @@
 
   <div class="mobile-menu" id="mobileMenu" hidden>
     <a href="#/overview" data-route="overview">Overview</a>
-    <a href="#/mechanism" data-route="mechanism">Mechanism</a>
+    <a href="#/docs" data-route="docs">Documentation</a>
     <a href="#/demo" data-route="demo">Live demo</a>
+    <a href="#/mechanism" data-route="mechanism">Mechanism</a>
     <a href="#/findings" data-route="findings">Findings</a>
+    <a href="#/api" data-route="api">API reference</a>
+    <a href="#/faq" data-route="faq">FAQ</a>
     <a href="#/deploy" data-route="deploy">Deploy</a>
+    <a href="#/community" data-route="community">Community</a>
     <a href="#/ethics" data-route="ethics">Ethics</a>
     <a class="mobile-ext" href="https://github.com/opendipius849-lab/device-activity-tracker" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
   </div>
@@ -164,6 +200,29 @@
           <div class="ticker-group"><span>delivery receipt</span><span class="dot">•</span><span>silent probe</span><span class="dot">•</span><span>CLIENT ACK</span><span class="dot">•</span><span>round-trip time</span><span class="dot">•</span><span>rolling median</span><span class="dot">•</span><span>adaptive threshold</span><span class="dot">•</span><span>device state</span><span class="dot">•</span></div>
           <div class="ticker-group" aria-hidden="true"><span>delivery receipt</span><span class="dot">•</span><span>silent probe</span><span class="dot">•</span><span>CLIENT ACK</span><span class="dot">•</span><span>round-trip time</span><span class="dot">•</span><span>rolling median</span><span class="dot">•</span><span>adaptive threshold</span><span class="dot">•</span><span>device state</span><span class="dot">•</span></div>
         </div>
+      </div>
+
+      <div class="wrap quicklinks reveal">
+        <a class="quicklink glass" href="#/docs" data-route="docs">
+          <span class="ql-k mono">Docs</span>
+          <strong>Set it up</strong>
+          <span class="ql-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="quicklink glass" href="#/api" data-route="api">
+          <span class="ql-k mono">API</span>
+          <strong>Socket events</strong>
+          <span class="ql-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="quicklink glass" href="#/faq" data-route="faq">
+          <span class="ql-k mono">FAQ</span>
+          <strong>Quick answers</strong>
+          <span class="ql-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="quicklink glass" href="#/community" data-route="community">
+          <span class="ql-k mono">Community</span>
+          <strong>Contribute</strong>
+          <span class="ql-arrow" aria-hidden="true">→</span>
+        </a>
       </div>
 
       <div class="wrap section">
@@ -689,7 +748,7 @@ docker compose up --build
             <span class="mono">original files untouched</span>
           </div>
           <ul class="file-list mono">
-            <li><span>site/index.html</span><em>markup &amp; all six views</em></li>
+            <li><span>site/index.html</span><em>markup &amp; all ten views</em></li>
             <li><span>site/assets/style.css</span><em>black-glass design system</em></li>
             <li><span>site/assets/app.js</span><em>router, canvas background, simulation</em></li>
             <li><span>site/assets/example.png</span><em>interface screenshot</em></li>
@@ -772,6 +831,495 @@ docker compose up --build
       </div>
     </section>
 
+
+    <!-- ============================== DOCS ============================== -->
+    <section class="view" data-view="docs" aria-labelledby="docs-title" hidden>
+      <div class="wrap page-head">
+        <span class="eyebrow reveal"><span class="pulse-dot"></span> Documentation · start here</span>
+        <h1 id="docs-title" class="reveal">Clone to first measurement, <span class="grad">step by step.</span></h1>
+        <p class="lede reveal">
+          The tracker is a local research appliance: a Node backend, a React console and an optional
+          Signal bridge. Everything runs on your own machine, against your own account.
+        </p>
+      </div>
+
+      <div class="wrap section docs-layout">
+        <aside class="docs-nav glass reveal">
+          <span class="kicker">On this page</span>
+          <nav aria-label="Documentation sections">
+            <a href="#doc-requirements" data-scroll="doc-requirements">Requirements</a>
+            <a href="#doc-quickstart" data-scroll="doc-quickstart">Quick start</a>
+            <a href="#doc-docker" data-scroll="doc-docker">Docker Compose</a>
+            <a href="#doc-whatsapp" data-scroll="doc-whatsapp">Link WhatsApp</a>
+            <a href="#doc-signal" data-scroll="doc-signal">Link Signal</a>
+            <a href="#doc-tracking" data-scroll="doc-tracking">Track a contact</a>
+            <a href="#doc-cli" data-scroll="doc-cli">CLI mode</a>
+            <a href="#doc-trouble" data-scroll="doc-trouble">Troubleshooting</a>
+          </nav>
+          <div class="docs-nav-foot">
+            <p>Looking for event names and payloads? Jump to the <a href="#/api" data-route="api">Socket.IO reference</a>.</p>
+          </div>
+        </aside>
+
+        <article class="docs-body">
+
+          <section class="doc-block" id="doc-requirements">
+            <span class="doc-eyebrow mono">01 · Before you start</span>
+            <h2>Requirements</h2>
+            <p>The web interface and the CLI share the same backend logic. Pick whichever path you prefer — the Docker route needs the least local setup.</p>
+            <ul class="doc-list">
+              <li><strong>Node.js 20+</strong> with npm — required for the manual and CLI paths.</li>
+              <li><strong>A WhatsApp account you control</strong>, to link as a companion device by QR code.</li>
+              <li><strong>Docker + Docker Compose</strong> — optional, but the simplest way to run everything including Signal.</li>
+              <li><strong>signal-cli-rest-api</strong> — optional; only needed for Signal tracking. The Compose file starts it for you.</li>
+            </ul>
+            <div class="doc-callout warn">
+              <span class="warn-icon" aria-hidden="true">!</span>
+              <p><strong>Consent first.</strong> Use your own account and devices. Tracking another person without explicit permission can be illegal — read <a href="#/ethics" data-route="ethics">Ethics</a> before you run anything.</p>
+            </div>
+          </section>
+
+          <section class="doc-block" id="doc-quickstart">
+            <span class="doc-eyebrow mono">02 · Manual setup</span>
+            <h2>Quick start</h2>
+            <p>Clone the repository and install both the backend and the React client.</p>
+            <pre class="code"><code>git clone https://github.com/opendipius849-lab/device-activity-tracker.git
+cd device-activity-tracker
+npm install
+cd client &amp;&amp; npm install &amp;&amp; cd ..</code><button class="copy-btn" type="button" aria-label="Copy commands">Copy</button></pre>
+            <p>Then run the backend and the frontend in two terminals.</p>
+            <pre class="code"><code># terminal 1 — backend on :3001 (also initialises the Signal bridge)
+npm run start:server
+
+# terminal 2 — React console on :3000
+npm run start:client</code><button class="copy-btn" type="button" aria-label="Copy commands">Copy</button></pre>
+            <p>Open <code class="inline-code">http://localhost:3000</code>. Until a messenger is linked, the console shows the connect screen.</p>
+            <div class="doc-callout">
+              <p>The client reads its backend URL from <code class="inline-code">REACT_APP_API_URL</code> and falls back to <code class="inline-code">http://localhost:3001</code>.</p>
+            </div>
+          </section>
+
+          <section class="doc-block" id="doc-docker">
+            <span class="doc-eyebrow mono">03 · Containers</span>
+            <h2>Docker Compose</h2>
+            <p>The Compose file builds the backend and the client, and pulls the Signal bridge image.</p>
+            <pre class="code"><code>cp .env.example .env
+docker compose up --build
+
+# frontend → http://localhost:3000
+# backend  → http://localhost:3001</code><button class="copy-btn" type="button" aria-label="Copy commands">Copy</button></pre>
+            <p>Stop and clean up with <code class="inline-code">docker compose down</code>. WhatsApp credentials live in the named volume <code class="inline-code">baileys_auth</code>, so they survive restarts.</p>
+            <div class="table-wrap">
+              <table class="api-table">
+                <thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead>
+                <tbody>
+                  <tr><td><code>BACKEND_PORT</code></td><td><code>3001</code></td><td>Port the Express + Socket.IO server listens on.</td></tr>
+                  <tr><td><code>CLIENT_PORT</code></td><td><code>3000</code></td><td>Port the React client is served on.</td></tr>
+                  <tr><td><code>BACKEND_URL</code></td><td><code>http://localhost:3001</code></td><td>Backend URL baked into the client build.</td></tr>
+                  <tr><td><code>SIGNAL_API_URL</code></td><td><code>http://localhost:8080</code></td><td>Where the backend finds signal-cli-rest-api.</td></tr>
+                  <tr><td><code>NODE_ENV</code></td><td><code>production</code></td><td>Runtime mode for the containers.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="doc-block" id="doc-whatsapp">
+            <span class="doc-eyebrow mono">04 · WhatsApp</span>
+            <h2>Link WhatsApp</h2>
+            <ol class="doc-steps">
+              <li><strong>Start the stack</strong> so the backend can ask WhatsApp for a linking code.</li>
+              <li><strong>Open the console</strong> at <code class="inline-code">http://localhost:3000</code> and choose <em>Connect WhatsApp</em>.</li>
+              <li><strong>Scan the QR</strong> from WhatsApp → Settings → Linked devices → Link a device.</li>
+              <li><strong>Wait for the green state.</strong> The backend emits <code class="inline-code">connection-open</code> once the session is live.</li>
+            </ol>
+            <p>Session credentials are written to <code class="inline-code">auth_info_baileys/</code> and are excluded from git. Treat that folder like a password: never commit it, never upload it.</p>
+            <div class="doc-callout warn">
+              <p><strong>QR keeps refreshing?</strong> Stop the server, delete <code class="inline-code">auth_info_baileys/</code>, start again and rescan. A stale session is the usual cause.</p>
+            </div>
+          </section>
+
+          <section class="doc-block" id="doc-signal">
+            <span class="doc-eyebrow mono">05 · Signal</span>
+            <h2>Link Signal</h2>
+            <p>Signal has no library equivalent to Baileys here, so the backend talks to <a href="https://github.com/bbernhard/signal-cli-rest-api" target="_blank" rel="noopener noreferrer">signal-cli-rest-api</a>. The Compose service starts it in <code class="inline-code">json-rpc</code> mode on port <code class="inline-code">8080</code>.</p>
+            <ol class="doc-steps">
+              <li><strong>Make the API reachable</strong> at <code class="inline-code">SIGNAL_API_URL</code>. The backend checks <code class="inline-code">/v1/about</code> every five seconds.</li>
+              <li><strong>Watch for the QR</strong> in the console. The bridge returns a PNG for device linking.</li>
+              <li><strong>Link from Signal</strong> → Settings → Linked devices, and wait for the linked confirmation.</li>
+              <li><strong>Add a number</strong> on the Signal tab once the account is connected.</li>
+            </ol>
+            <div class="doc-callout">
+              <p>Signal trackers always use the <strong>reaction</strong> probe, report a single device, and have no presence value. That is expected, not a bug.</p>
+            </div>
+          </section>
+
+          <section class="doc-block" id="doc-tracking">
+            <span class="doc-eyebrow mono">06 · Measuring</span>
+            <h2>Track a contact</h2>
+            <ol class="doc-steps">
+              <li><strong>Pick the platform</strong> — WhatsApp or Signal — in the control panel.</li>
+              <li><strong>Enter the number</strong> in international format without the leading <code class="inline-code">+</code>, for example <code class="inline-code">491701234567</code>. Non-digits are stripped.</li>
+              <li><strong>Choose a probe</strong>: <em>Delete</em> (default, silent) or <em>Reaction</em>.</li>
+              <li><strong>Read the tiles</strong>: current RTT, average of the last three, rolling median, and the threshold at 90% of that median.</li>
+            </ol>
+            <p>Each tracked contact keeps its own chart and device list. <em>Privacy mode</em> masks identifiers and avatars so you can screenshot the console or share a recording safely.</p>
+            <div class="doc-grid2">
+              <div class="doc-mini"><span class="mono">Stop</span><p>Removes the contact and stops probing that number immediately.</p></div>
+              <div class="doc-mini"><span class="mono">Probe switch</span><p>Applies to every WhatsApp tracker at once; Signal stays on reactions.</p></div>
+            </div>
+          </section>
+
+          <section class="doc-block" id="doc-cli">
+            <span class="doc-eyebrow mono">07 · Terminal</span>
+            <h2>CLI mode</h2>
+            <p>Prefer no browser? The CLI covers WhatsApp only and uses the delete probe by default.</p>
+            <pre class="code"><code>npm start</code><button class="copy-btn" type="button" aria-label="Copy command">Copy</button></pre>
+            <p>Follow the prompts to link the account and enter a target number. Each probe prints a status box:</p>
+            <pre class="code terminal"><code>╔════════════════════════════════════════════════════════════════╗
+║ 🟡 Device Status Update - 09:41:51                             ║
+╠════════════════════════════════════════════════════════════════╣
+║ JID:        ***********@lid                                    ║
+║ Status:     Standby                                            ║
+║ RTT:        1104ms                                             ║
+║ Avg (3):    1161ms                                             ║
+║ Median:     1195ms                                             ║
+║ Threshold:  1075ms                                             ║
+╚════════════════════════════════════════════════════════════════╝</code><button class="copy-btn" type="button" aria-label="Copy sample output">Copy</button></pre>
+          </section>
+
+          <section class="doc-block" id="doc-trouble">
+            <span class="doc-eyebrow mono">08 · When it misbehaves</span>
+            <h2>Troubleshooting</h2>
+            <dl class="trouble-list">
+              <div><dt>WhatsApp keeps showing a new QR</dt><dd>Delete <code class="inline-code">auth_info_baileys/</code> and rescan. If it still loops, check that the backend port did not change between runs.</dd></div>
+              <div><dt>“Signal API not available”</dt><dd>The bridge is not reachable. Start the <code class="inline-code">signal-api</code> container, or point <code class="inline-code">SIGNAL_API_URL</code> at a running instance.</dd></div>
+              <div><dt>“Number not on WhatsApp” / not discoverable</dt><dd>The account does not exist on that platform, or Signal privacy settings hide discovery. Verify the number before retrying.</dd></div>
+              <div><dt>State sits at “Calibrating…”</dt><dd>At least three RTT samples are needed before a median and threshold exist. Give it a few probe cycles.</dd></div>
+              <div><dt>Everything reads Standby</dt><dd>The threshold is relative — 90% of the rolling median. It adapts to your network, so early readings can look conservative.</dd></div>
+              <div><dt>Session vanishes after a container rebuild</dt><dd>The Compose volume is mounted at <code class="inline-code">/app/baileys_auth_info</code>, while the backend writes its session to <code class="inline-code">auth_info_baileys/</code>. Point the mount at the folder the app actually writes, or link the two paths, if you need sessions to persist across rebuilds.</dd></div>
+              <div><dt>Port already in use</dt><dd>Change <code class="inline-code">BACKEND_PORT</code> / <code class="inline-code">CLIENT_PORT</code> in <code class="inline-code">.env</code> and rebuild.</dd></div>
+            </dl>
+            <div class="doc-next">
+              <span class="kicker">Next</span>
+              <a href="#/api" data-route="api">Socket.IO reference <span aria-hidden="true">→</span></a>
+              <a href="#/faq" data-route="faq">FAQ <span aria-hidden="true">→</span></a>
+              <a href="#/deploy" data-route="deploy">Deployment <span aria-hidden="true">→</span></a>
+            </div>
+          </section>
+
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================== API ============================== -->
+    <section class="view" data-view="api" aria-labelledby="api-title" hidden>
+      <div class="wrap page-head">
+        <span class="eyebrow reveal"><span class="pulse-dot"></span> Reference · Socket.IO</span>
+        <h1 id="api-title" class="reveal">Every event, <span class="grad">written down.</span></h1>
+        <p class="lede reveal">
+          The backend is an Express server with a Socket.IO layer. Control and telemetry both travel
+          over the socket, so there are no REST endpoints to call.
+        </p>
+      </div>
+
+      <div class="wrap section">
+        <div class="notice glass reveal">
+          <span class="notice-badge">URL</span>
+          <p><strong><code class="inline-code">http://localhost:3001</code></strong> by default (set <code class="inline-code">PORT</code> to change it). CORS is open for development, and the client connects automatically.</p>
+          <span class="mono">socket.io v4</span>
+        </div>
+
+        <div class="code-panel glass reveal" data-spotlight>
+          <div class="code-panel-head">
+            <span class="mono">connect</span>
+            <span class="chip mono">javascript</span>
+          </div>
+          <pre class="code"><code>import { io } from 'socket.io-client';
+
+const socket = io('http://localhost:3001');
+
+socket.on('connect', () => console.log('connected'));
+socket.on('tracker-update', (update) => console.log(update));
+
+socket.emit('add-contact', { number: '491701234567', platform: 'whatsapp' });</code><button class="copy-btn" type="button" aria-label="Copy snippet">Copy</button></pre>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="section-head reveal">
+          <span class="kicker">Client → server</span>
+          <h2>Four events you send</h2>
+        </div>
+        <div class="table-wrap reveal">
+          <table class="api-table">
+            <thead><tr><th>Event</th><th>Payload</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>get-tracked-contacts</code><span class="dir c2s">C → S</span></td>
+                <td class="mono-dim">none</td>
+                <td>Ask for the current tracked contacts, used after a page refresh.</td>
+              </tr>
+              <tr>
+                <td><code>add-contact</code><span class="dir c2s">C → S</span></td>
+                <td><code>string | { number, platform }</code></td>
+                <td>Start tracking. <code>platform</code> is <code>'whatsapp'</code> or <code>'signal'</code>.</td>
+              </tr>
+              <tr>
+                <td><code>remove-contact</code><span class="dir c2s">C → S</span></td>
+                <td><code>jid: string</code></td>
+                <td>Stop tracking that contact and drop its metrics.</td>
+              </tr>
+              <tr>
+                <td><code>set-probe-method</code><span class="dir c2s">C → S</span></td>
+                <td><code>'delete' | 'reaction'</code></td>
+                <td>Switch the probe for all WhatsApp trackers; Signal stays on reactions.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="section-head reveal">
+          <span class="kicker">Server → client</span>
+          <h2>What the backend emits</h2>
+        </div>
+        <div class="table-wrap reveal">
+          <table class="api-table">
+            <thead><tr><th>Event</th><th>Payload</th><th>When</th></tr></thead>
+            <tbody>
+              <tr><td><code>qr</code><span class="dir s2c">S → C</span></td><td><code>string</code></td><td>A WhatsApp linking code was generated; render it as a QR.</td></tr>
+              <tr><td><code>connection-open</code><span class="dir s2c">S → C</span></td><td class="mono-dim">none</td><td>The WhatsApp session is linked and live.</td></tr>
+              <tr><td><code>signal-api-status</code><span class="dir s2c">S → C</span></td><td><code>{ available: boolean }</code></td><td>Reachability of the Signal bridge changed.</td></tr>
+              <tr><td><code>signal-qr-image</code><span class="dir s2c">S → C</span></td><td><code>string</code></td><td>PNG URL for Signal device linking.</td></tr>
+              <tr><td><code>signal-connection-open</code><span class="dir s2c">S → C</span></td><td><code>{ number: string }</code></td><td>A Signal account finished linking.</td></tr>
+              <tr><td><code>signal-disconnected</code><span class="dir s2c">S → C</span></td><td class="mono-dim">none</td><td>The Signal bridge or account went away.</td></tr>
+              <tr><td><code>probe-method</code><span class="dir s2c">S → C</span></td><td><code>'delete' | 'reaction'</code></td><td>Current probe, sent on connect and on every change.</td></tr>
+              <tr><td><code>tracked-contacts</code><span class="dir s2c">S → C</span></td><td><code>{ id, platform }[]</code></td><td>Reply to <code>get-tracked-contacts</code>.</td></tr>
+              <tr><td><code>contact-added</code><span class="dir s2c">S → C</span></td><td><code>{ jid, number, platform }</code></td><td>A number passed verification and tracking began.</td></tr>
+              <tr><td><code>contact-removed</code><span class="dir s2c">S → C</span></td><td><code>jid</code></td><td>Tracking stopped for that contact.</td></tr>
+              <tr><td><code>profile-pic</code><span class="dir s2c">S → C</span></td><td><code>{ jid, url }</code></td><td>WhatsApp avatar resolved for a tracked contact.</td></tr>
+              <tr><td><code>contact-name</code><span class="dir s2c">S → C</span></td><td><code>{ jid, name }</code></td><td>Display name resolved for a tracked contact.</td></tr>
+              <tr><td><code>tracker-update</code><span class="dir s2c">S → C</span></td><td><code>object</code></td><td>New RTT sample, median, threshold and device states.</td></tr>
+              <tr><td><code>error</code><span class="dir s2c">S → C</span></td><td><code>{ jid?, message }</code></td><td>Validation or platform failure, surfaced by the console.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="split api-payload">
+          <div class="split-copy reveal">
+            <span class="kicker">Core event</span>
+            <h2>tracker-update</h2>
+            <p>The single event that drives the dashboard. It carries per-device measurements plus the global statistics used by the chart.</p>
+            <ul class="check-list">
+              <li><strong>Median</strong> comes from the rolling RTT history for that contact.</li>
+              <li><strong>Threshold</strong> is always <code class="inline-code">median × 0.9</code>.</li>
+              <li><strong>State</strong> compares the moving average against that threshold.</li>
+              <li><strong>No CLIENT ACK</strong> within 10 seconds marks the device <code class="inline-code">OFFLINE</code>.</li>
+            </ul>
+          </div>
+          <div class="glass pad reveal" data-spotlight>
+            <pre class="code"><code>{
+  "jid": "491701234567@s.whatsapp.net",
+  "platform": "whatsapp",
+  "devices": [
+    {
+      "jid": "491701234567@s.whatsapp.net",
+      "state": "Online",
+      "rtt": 812,
+      "avg": 806.4
+    }
+  ],
+  "deviceCount": 1,
+  "presence": "available",
+  "median": 935,
+  "threshold": 841.5
+}</code><button class="copy-btn" type="button" aria-label="Copy payload">Copy</button></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="table-wrap reveal">
+          <table class="api-table">
+            <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td><code>jid</code></td><td><code>string</code></td><td>Contact identifier for the update.</td></tr>
+              <tr><td><code>platform</code></td><td><code>'whatsapp' | 'signal'</code></td><td>Which integration produced the sample.</td></tr>
+              <tr><td><code>devices[]</code></td><td><code>object[]</code></td><td>One entry per linked device the tracker observes.</td></tr>
+              <tr><td><code>devices[].state</code></td><td><code>string</code></td><td><code>Online</code>, <code>Standby</code>, <code>OFFLINE</code> or <code>Calibrating...</code>.</td></tr>
+              <tr><td><code>devices[].rtt</code></td><td><code>number</code></td><td>Last round-trip time in milliseconds.</td></tr>
+              <tr><td><code>devices[].avg</code></td><td><code>number</code></td><td>Mean of the recent RTT window.</td></tr>
+              <tr><td><code>deviceCount</code></td><td><code>number</code></td><td>Tracked device count; always <code>1</code> for Signal.</td></tr>
+              <tr><td><code>presence</code></td><td><code>string | null</code></td><td>WhatsApp presence when known; <code>null</code> for Signal.</td></tr>
+              <tr><td><code>median</code></td><td><code>number</code></td><td>Rolling median across the contact's RTT history.</td></tr>
+              <tr><td><code>threshold</code></td><td><code>number</code></td><td>90% of the median, used for classification.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="doc-callout">
+          <p>Probes are serialised — one in flight at a time, roughly every two seconds. That keeps receipts attributable to a single probe on both platforms.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================== FAQ ============================== -->
+    <section class="view" data-view="faq" aria-labelledby="faq-title" hidden>
+      <div class="wrap page-head">
+        <span class="eyebrow reveal"><span class="pulse-dot"></span> FAQ · short answers</span>
+        <h1 id="faq-title" class="reveal">The questions <span class="grad">everyone asks.</span></h1>
+        <p class="lede reveal">
+          Anything that is not covered here usually lives in the <a class="text-inline" href="#/docs" data-route="docs">documentation</a>
+          or the <a class="text-inline" href="#/api" data-route="api">socket reference</a>.
+        </p>
+      </div>
+
+      <div class="wrap section">
+        <div class="faq">
+          <details class="faq-item glass" open>
+            <summary>Does this tool read my messages?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>No. The tracker only times the acknowledgement a handset returns for a probe aimed at a message ID that does not exist. No chat content, media or keys are read or stored.</p></div>
+          </details>
+          <details class="faq-item glass">
+            <summary>Do read receipts need to be enabled?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>No. Disabling read receipts does not remove the protocol-level CLIENT ACK this measurement depends on — which is exactly why the research matters.</p></div>
+          </details>
+          <details class="faq-item glass">
+            <summary>Why is “delete” the default probe?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>A delete request for a non-existent message stays invisible on the target device while still forcing a receipt. The reaction probe is available when a different probe shape is useful.</p></div>
+          </details>
+          <details class="faq-item glass">
+            <summary>Why does Signal need signal-cli-rest-api?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Signal support is built on a local bridge rather than a JavaScript library. The backend talks to <code class="inline-code">signal-cli-rest-api</code> over HTTP and WebSocket, checks <code class="inline-code">/v1/about</code> every five seconds, and polls for a linked account. Signal trackers always use the reaction probe.</p></div>
+          </details>
+          <details class="faq-item glass">
+            <summary>What does “Calibrating…” mean?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>The threshold needs history. Until at least three RTT samples exist there is no median to take 90% of, so the state is reported as <code class="inline-code">Calibrating...</code> rather than guessed.</p></div>
+          </details>
+          <details class="faq-item glass">
+            <summary>When is a device marked offline?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>If no CLIENT ACK arrives within ten seconds, the device is marked <code class="inline-code">OFFLINE</code>. The absence of a receipt is a measurement in itself.</p></div>
+          </details>
+          <details class="faq-item glass">
+            <summary>How often are probes sent?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Probes are serialised: only one is in flight at a time, followed by a randomised delay of roughly two seconds. That keeps each receipt attributable to a single probe.</p></div>
+          </details>
+          <details class="faq-item glass">
+            <summary>Can I track more than one number?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Yes. Each contact gets its own tracker, chart history and device list. Only probe numbers you are authorised to test — see <a class="text-inline" href="#/ethics" data-route="ethics">Ethics</a>.</p></div>
+          </details>
+          <details class="faq-item glass">
+            <summary>WhatsApp keeps showing a fresh QR code.<span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Delete the <code class="inline-code">auth_info_baileys/</code> folder, restart the backend and scan again. Stale or half-written session data is the usual cause.</p></div>
+          </details>
+          <details class="faq-item glass">
+            <summary>Is this legal to use?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Only with explicit consent from the person whose device you measure, and only where your local law allows it. Monitoring someone covertly can be a criminal offence. The project is published for education and security research.</p></div>
+          </details>
+        </div>
+
+        <div class="support-card glass reveal" data-spotlight>
+          <div>
+            <span class="kicker">Still stuck?</span>
+            <h3>Search the issues, or open a new one</h3>
+            <p>Include your platform, how you started the app, and the exact log line. Never paste phone numbers, JIDs or session credentials.</p>
+          </div>
+          <div class="support-actions">
+            <a class="btn btn-primary sm" href="https://github.com/opendipius849-lab/device-activity-tracker/issues" target="_blank" rel="noopener noreferrer">Open an issue</a>
+            <a class="btn btn-glass sm" href="#/docs" data-route="docs">Back to docs</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== COMMUNITY ============================== -->
+    <section class="view" data-view="community" aria-labelledby="community-title" hidden>
+      <div class="wrap page-head">
+        <span class="eyebrow reveal"><span class="pulse-dot"></span> Community · build on the research</span>
+        <h1 id="community-title" class="reveal">A small project, <span class="grad">open to careful help.</span></h1>
+        <p class="lede reveal">
+          Bug reports, better documentation and platform parity are all welcome. Ethical use is the
+          price of entry.
+        </p>
+      </div>
+
+      <div class="wrap section">
+        <div class="community-grid">
+          <article class="card glass" data-spotlight>
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13 4l-2 16"/></svg></span>
+            <h3>Contribute code</h3>
+            <p>Fork the repository, branch from <code class="inline-code">master</code>, keep pull requests small and focused, and follow the existing TypeScript style.</p>
+            <a class="text-link" href="https://github.com/opendipius849-lab/device-activity-tracker/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contribution guidelines ↗</a>
+          </article>
+          <article class="card glass" data-spotlight>
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span>
+            <h3>Improve this website</h3>
+            <p>Every page you are reading is plain HTML, CSS and JavaScript in <code class="inline-code">site/</code>. No framework, no build step — edit and deploy.</p>
+            <a class="text-link" href="#/deploy" data-route="deploy">See how it ships <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="card glass" data-spotlight>
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></span>
+            <h3>Report a problem</h3>
+            <p>Reproduce it with the least data possible, then open an issue with logs and steps. Redact numbers, JIDs and anything from the auth folder.</p>
+            <a class="text-link" href="https://github.com/opendipius849-lab/device-activity-tracker/issues" target="_blank" rel="noopener noreferrer">Open an issue ↗</a>
+          </article>
+          <article class="card glass" data-spotlight>
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6Z"/><path d="M9 12h6M9 16h4"/></svg></span>
+            <h3>Cite the research</h3>
+            <p>If this instrument helps your work, cite the original Careless Whisper paper by Gegenhuber et al. — the BibTeX entry is ready to copy.</p>
+            <a class="text-link" href="#/findings" data-route="findings">Findings &amp; citation <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="split community-split">
+          <div class="split-copy reveal">
+            <span class="kicker">House rules</span>
+            <h2>How to land a change</h2>
+            <ol class="protect-list">
+              <li><strong>Small and focused.</strong> One concern per pull request, with a short description and the motivation behind it.</li>
+              <li><strong>No secrets, ever.</strong> Session credentials, phone numbers, <code class="inline-code">.env</code> files and auth folders stay out of commits and screenshots.</li>
+              <li><strong>Research framing stays.</strong> Keep the disclaimers, consent warnings and “simulated data” labels intact.</li>
+              <li><strong>Explain the ethics.</strong> If a change makes measurement easier or quieter, say why it is defensible in the pull request.</li>
+            </ol>
+            <div class="community-cta">
+              <a class="btn btn-primary" href="https://github.com/opendipius849-lab/device-activity-tracker" target="_blank" rel="noopener noreferrer">
+                Open the repository
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="btn btn-glass" href="#/ethics" data-route="ethics">Read the ethics first</a>
+            </div>
+          </div>
+          <div class="glass pad reveal" data-spotlight>
+            <span class="kicker">Good places to start</span>
+            <ul class="check-list tight-list">
+              <li>Clarify a setup step that tripped you up in <code class="inline-code">site/</code>.</li>
+              <li>Improve keyboard and screen-reader support in the console.</li>
+              <li>Document an edge case in the Socket.IO contract.</li>
+              <li>Add a test around RTT classification and threshold maths.</li>
+              <li>Translate this site — the copy is plain HTML.</li>
+            </ul>
+            <p class="fine">These are suggestions, not assigned work. Open an issue to discuss before building anything large.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="disclaimer glass reveal" data-spotlight>
+          <span class="warn-icon" aria-hidden="true">!</span>
+          <div>
+            <strong>Not a surveillance product.</strong>
+            <p>Contributions that make covert monitoring easier, or that turn this into a hosted service, are not welcome. Keep it a research instrument.</p>
+          </div>
+          <a class="btn btn-glass sm" href="https://github.com/opendipius849-lab/device-activity-tracker/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">MIT License ↗</a>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="footer">
@@ -790,13 +1338,20 @@ docker compose up --build
         <div>
           <h4>Explore</h4>
           <a href="#/overview" data-route="overview">Overview</a>
-          <a href="#/mechanism" data-route="mechanism">Mechanism</a>
+          <a href="#/docs" data-route="docs">Documentation</a>
           <a href="#/demo" data-route="demo">Live demo</a>
+          <a href="#/mechanism" data-route="mechanism">Mechanism</a>
+        </div>
+        <div>
+          <h4>Reference</h4>
+          <a href="#/api" data-route="api">Socket.IO API</a>
+          <a href="#/faq" data-route="faq">FAQ</a>
+          <a href="#/deploy" data-route="deploy">Deploy</a>
           <a href="#/findings" data-route="findings">Findings</a>
         </div>
         <div>
           <h4>Project</h4>
-          <a href="#/deploy" data-route="deploy">Deploy</a>
+          <a href="#/community" data-route="community">Community</a>
           <a href="#/ethics" data-route="ethics">Ethics</a>
           <a href="https://github.com/opendipius849-lab/device-activity-tracker" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <a href="https://github.com/opendipius849-lab/device-activity-tracker/issues" target="_blank" rel="noopener noreferrer">Issues ↗</a>

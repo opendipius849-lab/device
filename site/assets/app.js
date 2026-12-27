@@ -33,10 +33,10 @@
       desc: "The thesis, the states, the interface",
       icon: "01",
     },
-    mechanism: {
-      label: "Mechanism",
-      title: "How it works — Device Activity Tracker",
-      desc: "Probe → CLIENT ACK → RTT → threshold",
+    docs: {
+      label: "Documentation",
+      title: "Documentation — Device Activity Tracker",
+      desc: "Setup, linking, tracking, troubleshooting",
       icon: "02",
     },
     demo: {
@@ -57,11 +57,35 @@
       desc: "Railway, Fly.io, Docker, Pages",
       icon: "05",
     },
+    mechanism: {
+      label: "Mechanism",
+      title: "How it works — Device Activity Tracker",
+      desc: "Probe → CLIENT ACK → RTT → threshold",
+      icon: "06",
+    },
+    api: {
+      label: "API reference",
+      title: "Socket.IO reference — Device Activity Tracker",
+      desc: "Every event, payload and field",
+      icon: "07",
+    },
+    faq: {
+      label: "FAQ",
+      title: "FAQ — Device Activity Tracker",
+      desc: "Short answers to common questions",
+      icon: "08",
+    },
+    community: {
+      label: "Community",
+      title: "Community — Device Activity Tracker",
+      desc: "Contribute, report, cite",
+      icon: "09",
+    },
     ethics: {
       label: "Ethics",
       title: "Ethics & consent — Device Activity Tracker",
       desc: "Rules, consent, and how to protect yourself",
-      icon: "06",
+      icon: "10",
     },
   };
 
@@ -80,6 +104,11 @@
       if (on) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    const more = document.getElementById("navMore");
+    if (more) {
+      const inMenu = !!more.querySelector('a[data-route="' + route + '"]');
+      more.classList.toggle("has-active", inMenu);
+    }
   }
 
   let currentRoute = null;
@@ -95,6 +124,7 @@
     setActiveNav(route);
     document.title = ROUTES[route].title;
     closeMenu();
+    closeMore();
 
     if (history.scrollRestoration) history.scrollRestoration = "manual";
     window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
@@ -881,6 +911,77 @@
     if (tabClose) closePalette();
   });
 
+  /* ------------------------------------------------------------------ more menu */
+  const navMore = $("#navMore");
+  const moreBtn = $("#moreBtn");
+  const moreMenu = $("#moreMenu");
+
+  function closeMore() {
+    if (!moreMenu || !moreBtn || !navMore) return;
+    moreMenu.hidden = true;
+    moreBtn.setAttribute("aria-expanded", "false");
+    navMore.classList.remove("is-open");
+  }
+
+  if (navMore && moreBtn && moreMenu) {
+    moreBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const open = moreMenu.hidden;
+      if (open) {
+        moreMenu.hidden = false;
+        moreBtn.setAttribute("aria-expanded", "true");
+        navMore.classList.add("is-open");
+      } else {
+        closeMore();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!navMore.contains(event.target)) closeMore();
+    });
+    $$("a", moreMenu).forEach((a) => a.addEventListener("click", closeMore));
+  }
+
+  /* ------------------------------------------------------------------ docs */
+  const docLinks = $$(".docs-nav a[data-scroll]");
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-scroll]");
+    if (!link) return;
+    const id = link.dataset.scroll;
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    docLinks.forEach((l) => l.classList.toggle("is-current", l === link));
+  });
+
+  function initDocSpy() {
+    if (!docLinks.length || !("IntersectionObserver" in window)) return;
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          docLinks.forEach((l) => l.classList.toggle("is-current", l.dataset.scroll === id));
+        });
+      },
+      { rootMargin: "-22% 0px -62% 0px", threshold: 0 }
+    );
+    $$(".doc-block").forEach((block) => spy.observe(block));
+    if (docLinks[0]) docLinks[0].classList.add("is-current");
+  }
+
+  /* ------------------------------------------------------------------ faq */
+  const faqItems = $$(".faq-item");
+  faqItems.forEach((item) => {
+    item.addEventListener("toggle", () => {
+      if (!item.open) return;
+      faqItems.forEach((other) => {
+        if (other !== item && other.open) other.open = false;
+      });
+    });
+  });
+
   /* ------------------------------------------------------------------ spotlight + tilt */
   if (finePointer && !reduced) {
     $$("[data-spotlight]").forEach((el) => {
@@ -1093,6 +1194,7 @@
     if (event.key === "Escape") {
       if (palette && !palette.hidden) closePalette();
       else if (mobileMenu && !mobileMenu.hidden) closeMenu();
+      closeMore();
     }
     if (event.key === "ArrowDown" && !typing && palette && !palette.hidden) {
       event.preventDefault();
@@ -1249,6 +1351,7 @@
   /* ------------------------------------------------------------------ boot */
   function boot() {
     initRevealObserver();
+    initDocSpy();
     initBackground();
     heroInit();
     simReset(true);
