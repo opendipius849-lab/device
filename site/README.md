@@ -56,15 +56,24 @@ railway up
 
 ### Fly.io
 
-Run from this folder so Fly uses the corrected port and Dockerfile:
+`site/fly.toml` targets the existing app `device-activity-tracker`
+(https://device-activity-tracker.fly.dev). Run from this folder so Fly uses the
+nginx Dockerfile and the correct port:
 
 ```bash
 cd site
 fly auth login
-fly launch --no-deploy --copy-config --name dat-site-<your-name>
 fly deploy
 fly open
 ```
+
+Deploying replaces that app's current release with the static site. To keep a
+backend on Fly too, use a second app and change `app` in `site/fly.toml`.
+For your own copy, run `fly launch --copy-config` once and pick a unique name.
+
+If the Fly GitHub integration is still connected to this repository, set its
+base directory to `site/` (or disconnect it) — otherwise a push can rebuild the
+root backend image over the site.
 
 ### Docker anywhere
 

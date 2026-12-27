@@ -706,13 +706,13 @@ railway up</code><button class="copy-btn" type="button" aria-label="Copy command
 
           <div class="tab-panel glass" role="tabpanel" id="tab-fly" aria-labelledby="tabbtn-fly" data-tabpanel="fly" hidden>
             <h3>Fly.io</h3>
-            <p>Run from inside <code class="inline-code">site/</code> so Fly picks up the corrected config. Give the app a unique name, then deploy.</p>
+            <p><code class="inline-code">site/fly.toml</code> targets the existing app <code class="inline-code">device-activity-tracker</code> (device-activity-tracker.fly.dev). Deploy from inside <code class="inline-code">site/</code> so Fly builds the nginx image and listens on the port the proxy expects.</p>
             <pre class="code"><code>cd site
 fly auth login
-fly launch --no-deploy --copy-config --name dat-site-&lt;your-name&gt;
 fly deploy
 fly open</code><button class="copy-btn" type="button" aria-label="Copy commands">Copy</button></pre>
-            <p>The included <code class="inline-code">site/fly.toml</code> uses <code class="inline-code">internal_port = 8080</code>, matches the nginx listener, and lets <code class="inline-code">fly launch</code> allocate a public IP and certificate.</p>
+            <p>This replaces that app's current release with the static site. For a second app — or your own copy — change <code class="inline-code">app</code> in <code class="inline-code">site/fly.toml</code> or run <code class="inline-code">fly launch --copy-config</code> once, then deploy.</p>
+            <p class="fine">If the Fly GitHub integration is still connected, point its base directory at <code class="inline-code">site/</code> or disconnect it; otherwise a push can rebuild the root backend image over the site.</p>
             <pre class="code small"><code>[http_service]
   internal_port = 8080
   force_https = true

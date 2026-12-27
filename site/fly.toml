@@ -1,13 +1,21 @@
-# Fly.io config for the static landing page only.
-# Run deploy commands from inside this folder:
-#   cd site
-#   fly launch --no-deploy --copy-config --name dat-site-<your-name>
-#   fly deploy
+# Fly.io config for the static landing page.
 #
-# Note: the repository-root fly.toml targets the backend image (port 3001),
-# which is why deploying from the root served no web page.
+# This targets the existing app behind https://device-activity-tracker.fly.dev.
+# Deploy from INSIDE this folder so Fly uses this Dockerfile (nginx on 8080):
+#
+#   cd site
+#   fly deploy
+#   fly open
+#
+# Heads-up: deploying replaces that app's current release with the static site.
+# If you also want the tracker backend on Fly, create a second app instead.
+# For your own copy, change `app` below (or run `fly launch --copy-config` once).
+#
+# The repository-root fly.toml targets the backend image, which exposes 3001
+# while its internal_port is 8080 — that mismatch is why the root deploy served
+# no web page.
 
-app = 'dat-site'
+app = 'device-activity-tracker'
 primary_region = 'iad'
 
 [build]
