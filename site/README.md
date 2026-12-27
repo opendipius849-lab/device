@@ -40,11 +40,19 @@ python3 -m http.server 8080
 
 ### Railway
 
-1. New Project → Deploy from GitHub repo.
-2. Service → Settings → **Root Directory**: `site`.
-3. Networking → **Generate Domain**, target port `8080`.
+Railway builds the repository root unless told otherwise. The repo therefore
+carries a root `railway.json` plus `Dockerfile.site`, which build this folder's
+static site with nginx on port 8080. A plain deploy of the repo is enough:
 
-Or with the CLI:
+- Connect the repository → Railway rebuilds on each push.
+- The generated domain serves the site on port `8080`.
+
+If a domain answers **`Cannot GET /`**, that service is running the backend image
+(the root `Dockerfile`, Express on 3001). Either redeploy the latest commit, or
+point the service at this folder: **Service → Settings → Root Directory: `site`**,
+then **Networking → Generate Domain**, target port `8080`.
+
+Alternative with the CLI:
 
 ```bash
 npm i -g @railway/cli
@@ -53,6 +61,9 @@ railway login
 railway init
 railway up
 ```
+
+To go back to deploying the backend from the repository root instead, delete the
+root `railway.json` and `Dockerfile.site`.
 
 ### Fly.io
 
