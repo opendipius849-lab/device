@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Device Activity Tracker — RTT research console</title>
+  <meta name="description" content="An open security-research instrument that measures WhatsApp &amp; Signal delivery-receipt round-trip times to reveal device activity. Explore the mechanism, a live simulation, and deployment guides." />
+  <meta name="theme-color" content="#050507" />
+  <meta property="og:title" content="Device Activity Tracker — RTT research console" />
+  <meta property="og:description" content="Measure delivery-receipt latency to observe device activity. Educational security research, with an interactive simulation." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/example.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050507'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%238b7bff'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%2335e0c8' stroke-opacity='.7' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%238b7bff' stroke-opacity='.35' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- animated background -->
+  <div class="bg-layer" aria-hidden="true">
+    <canvas id="bg"></canvas>
+    <div class="aurora aurora-a"></div>
+    <div class="aurora aurora-b"></div>
+    <div class="aurora aurora-c"></div>
+    <div class="grid-lines"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- top navigation -->
+  <header class="nav" id="nav">
+    <a class="brand" href="#/overview" data-route="overview" aria-label="Device Activity Tracker — overview">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" role="img">
+          <circle cx="20" cy="20" r="4.2" class="mark-core" />
+          <circle cx="20" cy="20" r="10" class="mark-ring r1" />
+          <circle cx="20" cy="20" r="16" class="mark-ring r2" />
+          <path d="M4 20h6l3-6 4 12 4-9 3 5h10" class="mark-pulse" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Device Activity Tracker</span>
+        <span class="brand-sub">RTT research console</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#/overview" data-route="overview">Overview</a>
+      <a href="#/mechanism" data-route="mechanism">Mechanism</a>
+      <a href="#/demo" data-route="demo">Live demo</a>
+      <a href="#/findings" data-route="findings">Findings</a>
+      <a href="#/deploy" data-route="deploy">Deploy</a>
+      <a href="#/ethics" data-route="ethics">Ethics</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="palette-trigger" id="paletteBtn" type="button" aria-label="Open quick navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <span>Jump to</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <a class="btn btn-ghost nav-github" href="https://github.com/opendipius849-lab/device-activity-tracker" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="gh"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.9c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 2.5-.35c.85 0 1.7.12 2.5.35 1.9-1.33 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.8-4.58 5.05.36.32.68.94.68 1.9l-.01 2.82c0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <a href="#/overview" data-route="overview">Overview</a>
+    <a href="#/mechanism" data-route="mechanism">Mechanism</a>
+    <a href="#/demo" data-route="demo">Live demo</a>
+    <a href="#/findings" data-route="findings">Findings</a>
+    <a href="#/deploy" data-route="deploy">Deploy</a>
+    <a href="#/ethics" data-route="ethics">Ethics</a>
+    <a class="mobile-ext" href="https://github.com/opendipius849-lab/device-activity-tracker" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
+  </div>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============================== OVERVIEW ============================== -->
+    <section class="view" data-view="overview" aria-labelledby="overview-title">
+      <div class="wrap hero">
+        <div class="hero-copy">
+          <span class="eyebrow reveal">
+            <span class="pulse-dot"></span> Open-source security research instrument
+          </span>
+          <h1 id="overview-title" class="reveal">
+            Your phone answers<br />
+            <span class="grad">faster when you hold it.</span>
+          </h1>
+          <p class="lede reveal">
+            Device Activity Tracker measures the round-trip time of WhatsApp and Signal
+            delivery receipts — then turns that latency into a live picture of device
+            activity: <span class="hl online-t">online</span>,
+            <span class="hl standby-t">standby</span>, or <span class="hl offline-t">offline</span>.
+            It exists to expose a privacy leak in silent receipts, not to exploit one.
+          </p>
+          <div class="hero-cta reveal">
+            <a class="btn btn-primary" href="#/demo" data-route="demo">
+              Open the simulation
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-glass" href="#/mechanism" data-route="mechanism">
+              How the measurement works
+            </a>
+          </div>
+          <dl class="hero-stats reveal">
+            <div><dt>Adaptive threshold</dt><dd><span class="num" data-count="90" data-suffix="%">90%</span><span class="stat-note">of median RTT</span></dd></div>
+            <div><dt>Probe methods</dt><dd><span class="num" data-count="2">2</span><span class="stat-note">delete &amp; reaction</span></dd></div>
+            <div><dt>Platforms</dt><dd><span class="num" data-count="2">2</span><span class="stat-note">WhatsApp + Signal</span></dd></div>
+            <div><dt>Message content read</dt><dd><span class="num" data-count="0">0</span><span class="stat-note">timing only</span></dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="device-panel glass tilt" id="heroPanel" data-spotlight>
+            <div class="panel-head">
+              <span class="session"><span class="pulse-dot live"></span> Simulated session</span>
+              <span class="chip mono">probe: delete</span>
+            </div>
+            <div class="panel-target">
+              <div class="avatar" aria-hidden="true">••</div>
+              <div class="target-meta">
+                <strong>Target · ··· 4567</strong>
+                <span>2 linked devices</span>
+              </div>
+              <span class="state-pill online" id="heroState"><i></i><span>Online</span></span>
+            </div>
+            <div class="hero-metrics">
+              <div class="hm"><span>RTT</span><b><span id="heroRtt">0</span><i>ms</i></b></div>
+              <div class="hm"><span>Median</span><b><span id="heroMedian">0</span><i>ms</i></b></div>
+              <div class="hm"><span>Threshold</span><b class="accent"><span id="heroThreshold">0</span><i>ms</i></b></div>
+            </div>
+            <div class="hero-chart-wrap">
+              <canvas id="heroChart" aria-label="Animated RTT history with adaptive threshold line" role="img"></canvas>
+              <span class="chart-legend"><i class="lg-rtt"></i> RTT <i class="lg-thr"></i> threshold</span>
+            </div>
+            <div class="panel-foot">
+              <span class="mono">CLIENT ACK</span>
+              <span class="ack-bar"><span></span></span>
+              <span class="mono" id="heroAck">0 ms</span>
+            </div>
+          </div>
+          <div class="float-chip chip-a glass" aria-hidden="true">
+            <span class="mono">probe → ack</span>
+            <strong id="chipRtt">— ms</strong>
+          </div>
+          <div class="float-chip chip-b glass" aria-hidden="true">
+            <span class="mono">threshold</span>
+            <strong>0.90 × median</strong>
+          </div>
+          <div class="float-ring" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <div class="ticker-group"><span>delivery receipt</span><span class="dot">•</span><span>silent probe</span><span class="dot">•</span><span>CLIENT ACK</span><span class="dot">•</span><span>round-trip time</span><span class="dot">•</span><span>rolling median</span><span class="dot">•</span><span>adaptive threshold</span><span class="dot">•</span><span>device state</span><span class="dot">•</span></div>
+          <div class="ticker-group" aria-hidden="true"><span>delivery receipt</span><span class="dot">•</span><span>silent probe</span><span class="dot">•</span><span>CLIENT ACK</span><span class="dot">•</span><span>round-trip time</span><span class="dot">•</span><span>rolling median</span><span class="dot">•</span><span>adaptive threshold</span><span class="dot">•</span><span>device state</span><span class="dot">•</span></div>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="section-head reveal">
+          <span class="kicker">What latency reveals</span>
+          <h2>Three states, read from timing alone</h2>
+          <p>Nothing in the message body is inspected. The shape of the delay is enough to infer what the device is doing.</p>
+        </div>
+        <div class="cards three">
+          <article class="card glass" data-spotlight>
+            <span class="card-icon online-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 4 3-4 6 6"/></svg>
+            </span>
+            <h3>Active use</h3>
+            <p>When the screen is awake, acknowledgements come back quickly and RTT drops below the adaptive threshold.</p>
+            <span class="tag-pill online"><i></i>RTT &lt; threshold</span>
+          </article>
+          <article class="card glass" data-spotlight>
+            <span class="card-icon standby-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+            </span>
+            <h3>Standby / locked</h3>
+            <p>A sleeping device keeps the radio quiet for longer. The same probe now answers above the threshold.</p>
+            <span class="tag-pill standby"><i></i>RTT &gt; threshold</span>
+          </article>
+          <article class="card glass" data-spotlight>
+            <span class="card-icon offline-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M8.5 8.5a6 6 0 0 0-1.9 8M15.5 8.5a6 6 0 0 1 1.4 3"/><circle cx="12" cy="17" r="1.2"/></svg>
+            </span>
+            <h3>Offline or unreachable</h3>
+            <p>No CLIENT ACK arrives at all. The absence of a receipt is itself a signal — the device is offline.</p>
+            <span class="tag-pill offline"><i></i>no CLIENT ACK</span>
+          </article>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="split">
+          <div class="split-copy reveal">
+            <span class="kicker">The instrument</span>
+            <h2>A research console, not a black box</h2>
+            <p>
+              The companion web interface connects to your own WhatsApp or Signal session, shows
+              per-device states, plots RTT history against the live threshold, and supports privacy
+              mode for screen sharing. The CLI prints the same measurements as a terminal box.
+            </p>
+            <ul class="check-list">
+              <li>Real-time Socket.IO stream of RTT, average, median and threshold</li>
+              <li>Multiple tracked contacts with per-device state badges</li>
+              <li>Delete or reaction probes, switchable at runtime</li>
+              <li>Privacy mode masks identifiers and avatars for demos</li>
+            </ul>
+            <a class="text-link" href="#/demo" data-route="demo">See it in motion <span aria-hidden="true">→</span></a>
+          </div>
+          <figure class="shot glass reveal" data-spotlight>
+            <div class="shot-bar"><span></span><span></span><span></span><em class="mono">activity-tracker — interface</em></div>
+            <img src="assets/example.png" alt="Screenshot of the Device Activity Tracker web interface showing RTT history, threshold and device states" loading="lazy" width="1200" height="810" />
+            <figcaption class="mono">Real capture of the included React dashboard. Identifiers masked in privacy mode.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="disclaimer glass reveal" data-spotlight>
+          <span class="warn-icon" aria-hidden="true">!</span>
+          <div>
+            <strong>Research use only.</strong>
+            <p>This project is a proof of concept for education and security research. Tracking anyone without explicit consent can be illegal. If you only read one section, read <a href="#/ethics" data-route="ethics">Ethics</a>.</p>
+          </div>
+          <a class="btn btn-glass sm" href="#/ethics" data-route="ethics">Read the rules</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== MECHANISM ============================== -->
+    <section class="view" data-view="mechanism" aria-labelledby="mechanism-title" hidden>
+      <div class="wrap page-head">
+        <span class="eyebrow reveal"><span class="pulse-dot"></span> How the measurement works</span>
+        <h1 id="mechanism-title" class="reveal">A probe, a receipt, <span class="grad">and a stopwatch.</span></h1>
+        <p class="lede reveal">
+          The tracker never reads a conversation. It sends a silent, malformed operation to a
+          non-existent message and times how long the target handset takes to acknowledge it.
+        </p>
+      </div>
+
+      <div class="wrap section">
+        <div class="pipeline glass reveal" data-spotlight aria-hidden="true">
+          <div class="pipe-node">
+            <span class="node-glyph">⌁</span>
+            <strong>Your session</strong>
+            <small>linked device</small>
+          </div>
+          <div class="pipe-line">
+            <span class="packet p1"></span>
+            <span class="line-label mono">probe</span>
+          </div>
+          <div class="pipe-node relay">
+            <span class="node-glyph">◈</span>
+            <strong>Messenger relay</strong>
+            <small>WhatsApp / Signal</small>
+          </div>
+          <div class="pipe-line">
+            <span class="packet p2"></span>
+            <span class="line-label mono">delivery</span>
+          </div>
+          <div class="pipe-node target">
+            <span class="node-glyph">▣</span>
+            <strong>Target device</strong>
+            <small>screen state matters</small>
+          </div>
+          <div class="pipe-return">
+            <span class="packet p3"></span>
+            <span class="line-label mono">CLIENT ACK → timed</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="stepper-layout">
+          <div class="stepper glass" id="stepper" role="tablist" aria-label="Measurement steps">
+            <button class="step is-active" role="tab" aria-selected="true" aria-controls="step-detail" data-step="0">
+              <span class="step-no mono">01</span>
+              <span class="step-title">Probe</span>
+              <span class="step-bar"><i></i></span>
+            </button>
+            <button class="step" role="tab" aria-selected="false" aria-controls="step-detail" data-step="1">
+              <span class="step-no mono">02</span>
+              <span class="step-title">Silent receipt</span>
+              <span class="step-bar"><i></i></span>
+            </button>
+            <button class="step" role="tab" aria-selected="false" aria-controls="step-detail" data-step="2">
+              <span class="step-no mono">03</span>
+              <span class="step-title">CLIENT ACK</span>
+              <span class="step-bar"><i></i></span>
+            </button>
+            <button class="step" role="tab" aria-selected="false" aria-controls="step-detail" data-step="3">
+              <span class="step-no mono">04</span>
+              <span class="step-title">RTT</span>
+              <span class="step-bar"><i></i></span>
+            </button>
+            <button class="step" role="tab" aria-selected="false" aria-controls="step-detail" data-step="4">
+              <span class="step-no mono">05</span>
+              <span class="step-title">Threshold</span>
+              <span class="step-bar"><i></i></span>
+            </button>
+          </div>
+
+          <div class="step-panel glass" id="step-detail" role="tabpanel" aria-live="polite" data-spotlight>
+            <div class="step-detail" data-step-detail="0">
+              <span class="kicker">Step 01</span>
+              <h3>Send something that needs no conversation</h3>
+              <p>A <strong>delete</strong> request for a message ID that never existed, or a <strong>reaction</strong> to a non-existent message. Neither creates visible content, but both force the receiving stack to answer.</p>
+              <code class="inline-code">probe = delete(msgId: "3EB0…nonexistent")</code>
+            </div>
+            <div class="step-detail" data-step-detail="1" hidden>
+              <span class="kicker">Step 02</span>
+              <h3>The messenger quietly delivers it</h3>
+              <p>Delivery is attempted over the network. The device that owns the account receives the operation silently — no notification, no chat entry.</p>
+              <div class="mini-diagram" aria-hidden="true"><span>you</span><i></i><span>relay</span><i></i><span>device</span></div>
+            </div>
+            <div class="step-detail" data-step-detail="2" hidden>
+              <span class="kicker">Step 03</span>
+              <h3>The handset acknowledges</h3>
+              <p>The target returns a <strong>CLIENT ACK</strong> (status 3). This receipt is functionally required by the protocol — it cannot simply be switched off like a read receipt.</p>
+              <div class="ack-row"><span class="ack-chip">CLIENT ACK</span><span class="ack-wave" aria-hidden="true"></span><span class="ack-ms mono">Δ t</span></div>
+            </div>
+            <div class="step-detail" data-step-detail="3" hidden>
+              <span class="kicker">Step 04</span>
+              <h3>Time the round trip</h3>
+              <p>The elapsed time between sending the probe and receiving the acknowledgement is the RTT. An awake device answers in less time than one whose radio is idling in standby.</p>
+              <code class="inline-code">rtt = t(CLIENT ACK) − t(probe sent)</code>
+            </div>
+            <div class="step-detail" data-step-detail="4" hidden>
+              <span class="kicker">Step 05</span>
+              <h3>Adapt the threshold, then classify</h3>
+              <p>Network conditions differ, so the bar is not fixed. The tracker keeps a rolling history, takes the median, and uses <strong>90% of that median</strong> as the boundary. Below it: online. Above it: standby. Nothing at all: offline.</p>
+              <code class="inline-code">threshold = 0.90 × median(history)<br />state = rtt &lt; threshold ? "Online" : "Standby"</code>
+            </div>
+            <div class="step-nav">
+              <button class="btn btn-glass sm" id="stepPrev" type="button">← Previous</button>
+              <button class="btn btn-glass sm" id="stepNext" type="button">Next step →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="cards two">
+          <article class="card glass" data-spotlight>
+            <span class="kicker">Probe method A — default</span>
+            <h3>Delete</h3>
+            <p>Sends a delete request for a non-existent message ID. Silent on the device and used by the CLI and backend by default.</p>
+            <span class="tag-pill neutral"><i></i>delete · default</span>
+          </article>
+          <article class="card glass" data-spotlight>
+            <span class="kicker">Probe method B</span>
+            <h3>Reaction</h3>
+            <p>Sends a reaction emoji to a non-existent message ID. Switchable from the control panel when a different probe shape is useful.</p>
+            <span class="tag-pill neutral"><i></i>reaction · runtime toggle</span>
+          </article>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="section-head reveal">
+          <span class="kicker">Boundaries</span>
+          <h2>What this proof of concept does <em>not</em> do</h2>
+        </div>
+        <div class="cards three tight">
+          <div class="mini-card glass" data-spotlight><h4>No message content</h4><p>Only acknowledgement timing is recorded. The tool never reads chats, media, or keys.</p></div>
+          <div class="mini-card glass" data-spotlight><h4>No read receipts needed</h4><p>Disabling read receipts does not remove the protocol-level CLIENT ACK this relies on.</p></div>
+          <div class="mini-card glass" data-spotlight><h4>No third-party targeting</h4><p>It is published as a research instrument and ships with conspicuous legal and ethical warnings.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== DEMO ============================== -->
+    <section class="view" data-view="demo" aria-labelledby="demo-title" hidden>
+      <div class="wrap page-head">
+        <span class="eyebrow reveal"><span class="pulse-dot"></span> Interactive simulation · no network calls</span>
+        <h1 id="demo-title" class="reveal">Watch a threshold <span class="grad">breathe.</span></h1>
+        <p class="lede reveal">
+          Everything below is generated in your browser. It mirrors the real console's layout so you can
+          feel how a probe becomes a state — nothing is sent anywhere, and no phone number is involved.
+        </p>
+      </div>
+
+      <div class="wrap section demo-wrap">
+        <div class="notice glass reveal">
+          <span class="notice-badge">SIM</span>
+          <p><strong>Simulated data.</strong> This landing page never contacts the tracker backend. The real dashboard runs locally against your own linked session.</p>
+          <span class="mono" id="simClock">--:--:--</span>
+        </div>
+
+        <div class="console glass reveal" data-spotlight>
+          <div class="console-bar">
+            <div class="console-title">
+              <span class="live-dot" id="simLiveDot"></span>
+              <span id="simSession">Simulated session</span>
+              <span class="chip mono" id="simProbeChip">probe: delete</span>
+            </div>
+            <div class="console-controls">
+              <label class="field">
+                <span>Scenario</span>
+                <select id="simScenario">
+                  <option value="active">Active user</option>
+                  <option value="idle">Idle standby</option>
+                  <option value="handover">Network handover</option>
+                  <option value="mixed">Mixed day</option>
+                  <option value="offline">Device offline</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Probe</span>
+                <select id="simProbe">
+                  <option value="delete">Delete</option>
+                  <option value="reaction">Reaction</option>
+                </select>
+              </label>
+              <button class="icon-btn" id="simToggle" type="button" aria-label="Pause simulation" title="Pause / resume">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="pause-ico"><path d="M9 5v14M15 5v14"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="play-ico" hidden><path d="M7 4l13 8-13 8Z"/></svg>
+              </button>
+              <button class="icon-btn" id="simReset" type="button" aria-label="Reset simulation" title="Reset">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="console-grid">
+            <aside class="target-card">
+              <div class="avatar large" aria-hidden="true">••</div>
+              <strong class="mono">+49 ··· ··· 4567</strong>
+              <span class="target-platform">WhatsApp · simulated</span>
+              <span class="state-pill is-hero" id="simState"><i></i><span>Online</span></span>
+              <dl class="target-facts">
+                <div><dt>Official status</dt><dd>Unknown</dd></div>
+                <div><dt>Linked devices</dt><dd id="simDeviceCount">2</dd></div>
+                <div><dt>Samples in window</dt><dd id="simTicks">0</dd></div>
+              </dl>
+              <div class="device-list" id="simDevices"><!-- injected --></div>
+            </aside>
+
+            <div class="console-main">
+              <div class="metric-row">
+                <div class="metric">
+                  <span>Current RTT</span>
+                  <b id="simRtt">—</b>
+                  <small class="mono">last probe</small>
+                </div>
+                <div class="metric">
+                  <span>Avg (3)</span>
+                  <b id="simAvg">—</b>
+                  <small class="mono">moving average</small>
+                </div>
+                <div class="metric">
+                  <span>Median (50)</span>
+                  <b id="simMedian">—</b>
+                  <small class="mono">rolling window</small>
+                </div>
+                <div class="metric accent-metric">
+                  <span>Threshold</span>
+                  <b id="simThreshold">—</b>
+                  <small class="mono">0.90 × median</small>
+                </div>
+              </div>
+
+              <div class="chart-card">
+                <div class="chart-head">
+                  <span>RTT history &amp; threshold</span>
+                  <span class="chart-legend"><i class="lg-rtt"></i> RTT <i class="lg-thr"></i> threshold <i class="lg-on"></i> online zone</span>
+                </div>
+                <canvas id="simChart" role="img" aria-label="Animated line chart of RTT over time with a dashed adaptive threshold"></canvas>
+                <div class="chart-axis mono"><span>0s</span><span>−45s</span><span>now</span></div>
+              </div>
+
+              <div class="event-log">
+                <div class="log-head"><span>Event stream</span><span class="mono" id="simEventCount">0 events</span></div>
+                <ul id="simLog" aria-live="off"><!-- injected --></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint-row reveal">
+          <span class="mono">tip</span>
+          <p>Switch to <strong>Idle standby</strong> and watch acknowledgements stretch past the threshold — the classification flips without any message content changing.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== FINDINGS ============================== -->
+    <section class="view" data-view="findings" aria-labelledby="findings-title" hidden>
+      <div class="wrap page-head">
+        <span class="eyebrow reveal"><span class="pulse-dot"></span> Peer-reviewed foundation</span>
+        <h1 id="findings-title" class="reveal">Careless Whisper, <span class="grad">made tangible.</span></h1>
+        <p class="lede reveal">
+          This repository turns a published privacy study into a runnable instrument. The finding is
+          uncomfortable: a receipt the user cannot see still reports whether the phone is awake.
+        </p>
+      </div>
+
+      <div class="wrap section">
+        <div class="paper glass reveal" data-spotlight>
+          <div class="paper-meta">
+            <span class="kicker">The paper behind the tool</span>
+            <h2>Careless Whisper: Exploiting Silent Delivery Receipts to Monitor Users on Mobile Instant Messengers</h2>
+            <p class="authors">Gabriel K. Gegenhuber, Maximilian Günther, Markus Maier, Aljosha Judmayer, Florian Holzbauer, Philipp É. Frenzel, Johanna Ullrich</p>
+            <p class="affil">University of Vienna &amp; SBA Research</p>
+            <div class="paper-actions">
+              <a class="btn btn-primary sm" href="https://github.com/opendipius849-lab/device-activity-tracker#citation" target="_blank" rel="noopener noreferrer">Citation &amp; source</a>
+              <button class="btn btn-glass sm" type="button" data-copy="bibtex">Copy BibTeX</button>
+            </div>
+            <pre class="code" id="bibtex"><code>@inproceedings{gegenhuber2024careless,
+  title={Careless Whisper: Exploiting Silent Delivery
+         Receipts to Monitor Users on Mobile Instant
+         Messengers},
+  author={Gegenhuber, Gabriel K. and G{\"u}nther, Maximilian
+          and Maier, Markus and Judmayer, Aljosha and
+          Holzbauer, Florian and Frenzel, Philipp {\'E}. and
+          Ullrich, Johanna},
+  year={2024},
+  organization={University of Vienna, SBA Research}
+}</code></pre>
+          </div>
+          <div class="paper-side">
+            <div class="stat-block"><span class="mono">Signal</span><strong>CLIENT ACK</strong><p>The acknowledgement is protocol-mandated and cannot be disabled like a read receipt.</p></div>
+            <div class="stat-block"><span class="mono">Signal</span><strong>Timing</strong><p>Screen on or off changes how fast the radio answers. The difference is measurable in milliseconds.</p></div>
+            <div class="stat-block"><span class="mono">Status · Dec 2025</span><strong>Still exploitable</strong><p>As of December 2025 the vulnerability remains present in WhatsApp and Signal.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="section-head reveal">
+          <span class="kicker">Why it matters</span>
+          <h2>An invisible channel with a visible shadow</h2>
+        </div>
+        <div class="cards two">
+          <article class="card glass" data-spotlight>
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18" opacity=".0"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>
+            <h3>Awake or asleep is enough</h3>
+            <p>Knowing when someone is using their phone — even without content — maps sleep, work and movement patterns. That is the privacy harm.</p>
+          </article>
+          <article class="card glass" data-spotlight>
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19V8"/></svg></span>
+            <h3>Pattern beats a single probe</h3>
+            <p>One measurement is noise. Repeated probes build a history, and the adaptive threshold turns that history into a stable activity signal.</p>
+          </article>
+          <article class="card glass" data-spotlight>
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>
+            <h3>Network shifts are visible too</h3>
+            <p>A jump in latency can indicate a move between Wi‑Fi and mobile data — a coarse location-change signal derived purely from timing.</p>
+          </article>
+          <article class="card glass" data-spotlight>
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v6c0 5-3.4 7.4-8 8-4.6-.6-8-3-8-8V7Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <h3>Mitigation exists — partially</h3>
+            <p>WhatsApp's “Block unknown account messages” can slow unknown-number probe spam, but WhatsApp does not disclose its high-volume limits.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="quote glass reveal" data-spotlight>
+          <p>“Disabling read receipts helps with regular messages but does not protect against this specific attack.”</p>
+          <footer>— repository documentation, December 2025</footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== DEPLOY ============================== -->
+    <section class="view" data-view="deploy" aria-labelledby="deploy-title" hidden>
+      <div class="wrap page-head">
+        <span class="eyebrow reveal"><span class="pulse-dot"></span> Hosting · this landing page ships separately</span>
+        <h1 id="deploy-title" class="reveal">From folder to <span class="grad">live URL.</span></h1>
+        <p class="lede reveal">
+          Everything on this page lives in <code class="inline-code">/site</code> as plain HTML, CSS and
+          JavaScript. No build step, no framework, no changes to the original application.
+        </p>
+      </div>
+
+      <div class="wrap section">
+        <div class="callout glass reveal" data-spotlight>
+          <div class="callout-head">
+            <span class="callout-tag">Fly.io</span>
+            <h3>Why the deployed site showed nothing</h3>
+          </div>
+          <p>
+            The repository root <code class="inline-code">fly.toml</code> points <code class="inline-code">internal_port</code>
+            at <strong>8080</strong>, while the root <code class="inline-code">Dockerfile</code> builds only the
+            TypeScript backend and exposes <strong>3001</strong>. The React client is never built into that image,
+            so Fly served an API with no web page behind it. Deploy the landing page from <code class="inline-code">/site</code>
+            with the included config, and point the service at <strong>8080</strong> — the port nginx listens on.
+          </p>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="tabs" role="tablist" aria-label="Deployment options">
+          <button class="tab is-active" role="tab" aria-selected="true" aria-controls="tab-local" id="tabbtn-local" data-tab="local">Local preview</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="tab-docker" id="tabbtn-docker" data-tab="docker">Docker</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="tab-railway" id="tabbtn-railway" data-tab="railway">Railway</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="tab-fly" id="tabbtn-fly" data-tab="fly">Fly.io</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="tab-pages" id="tabbtn-pages" data-tab="pages">GitHub Pages</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="tab-app" id="tabbtn-app" data-tab="app">Full app</button>
+        </div>
+
+        <div class="tab-panels">
+          <div class="tab-panel glass" role="tabpanel" id="tab-local" aria-labelledby="tabbtn-local" data-tabpanel="local">
+            <h3>Preview on your machine</h3>
+            <p>Serve the folder with anything that speaks HTTP. Open <code class="inline-code">http://localhost:8080</code>.</p>
+            <pre class="code"><code>cd site
+python3 -m http.server 8080
+# or: npx serve .</code><button class="copy-btn" type="button" aria-label="Copy commands">Copy</button></pre>
+            <p class="fine">Opening index.html directly from disk mostly works, but hash routing and relative fonts are happier over HTTP.</p>
+          </div>
+
+          <div class="tab-panel glass" role="tabpanel" id="tab-docker" aria-labelledby="tabbtn-docker" data-tabpanel="docker" hidden>
+            <h3>Any container host</h3>
+            <p>The included <code class="inline-code">site/Dockerfile</code> builds an nginx image serving static files on port 8080.</p>
+            <pre class="code"><code>docker build -t dat-site ./site
+docker run --rm -p 8080:8080 dat-site</code><button class="copy-btn" type="button" aria-label="Copy commands">Copy</button></pre>
+          </div>
+
+          <div class="tab-panel glass" role="tabpanel" id="tab-railway" aria-labelledby="tabbtn-railway" data-tabpanel="railway" hidden>
+            <h3>Railway</h3>
+            <p>Railway builds from a Dockerfile automatically. Set the service <strong>Root Directory</strong> to <code class="inline-code">/site</code> so it uses the landing page Dockerfile instead of the backend one.</p>
+            <pre class="code"><code># Option A — dashboard
+# New Project → Deploy from GitHub repo → Settings
+#   Root Directory: site
+#   Networking   → Generate Domain (target port 8080)
+
+# Option B — CLI
+npm i -g @railway/cli
+cd site
+railway login
+railway init
+railway up</code><button class="copy-btn" type="button" aria-label="Copy commands">Copy</button></pre>
+            <p class="fine">The bundled <code class="inline-code">railway.json</code> pins the Dockerfile builder and sets a health check on <code class="inline-code">/</code>.</p>
+          </div>
+
+          <div class="tab-panel glass" role="tabpanel" id="tab-fly" aria-labelledby="tabbtn-fly" data-tabpanel="fly" hidden>
+            <h3>Fly.io</h3>
+            <p>Run from inside <code class="inline-code">site/</code> so Fly picks up the corrected config. Give the app a unique name, then deploy.</p>
+            <pre class="code"><code>cd site
+fly auth login
+fly launch --no-deploy --copy-config --name dat-site-&lt;your-name&gt;
+fly deploy
+fly open</code><button class="copy-btn" type="button" aria-label="Copy commands">Copy</button></pre>
+            <p>The included <code class="inline-code">site/fly.toml</code> uses <code class="inline-code">internal_port = 8080</code>, matches the nginx listener, and lets <code class="inline-code">fly launch</code> allocate a public IP and certificate.</p>
+            <pre class="code small"><code>[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0</code><button class="copy-btn" type="button" aria-label="Copy config">Copy</button></pre>
+          </div>
+
+          <div class="tab-panel glass" role="tabpanel" id="tab-pages" aria-labelledby="tabbtn-pages" data-tabpanel="pages" hidden>
+            <h3>GitHub Pages — free, zero config</h3>
+            <p>The repository includes a workflow that publishes <code class="inline-code">/site</code> on every push to <code class="inline-code">main</code>. Enable it once under <strong>Settings → Pages → Source: GitHub Actions</strong>.</p>
+            <pre class="code"><code># after the workflow runs
+https://&lt;your-username&gt;.github.io/device-activity-tracker/</code><button class="copy-btn" type="button" aria-label="Copy URL pattern">Copy</button></pre>
+            <p class="fine">All navigation is hash-based, so no server rewrites are needed.</p>
+          </div>
+
+          <div class="tab-panel glass" role="tabpanel" id="tab-app" aria-labelledby="tabbtn-app" data-tabpanel="app" hidden>
+            <h3>Run the actual tracker</h3>
+            <p>The application itself is unchanged. From the repository root:</p>
+            <pre class="code"><code>cp .env.example .env
+docker compose up --build
+# frontend → http://localhost:3000
+# backend  → http://localhost:3001</code><button class="copy-btn" type="button" aria-label="Copy commands">Copy</button></pre>
+            <p class="fine">Scan the QR code with your own account, then enter a number you are authorised to test. Never track anyone without explicit consent.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="files glass reveal" data-spotlight>
+          <div class="files-head">
+            <h3>What was added</h3>
+            <span class="mono">original files untouched</span>
+          </div>
+          <ul class="file-list mono">
+            <li><span>site/index.html</span><em>markup &amp; all six views</em></li>
+            <li><span>site/assets/style.css</span><em>black-glass design system</em></li>
+            <li><span>site/assets/app.js</span><em>router, canvas background, simulation</em></li>
+            <li><span>site/assets/example.png</span><em>interface screenshot</em></li>
+            <li><span>site/Dockerfile · nginx.conf</span><em>static container on :8080</em></li>
+            <li><span>site/railway.json · fly.toml</span><em>platform configs</em></li>
+            <li><span>.github/workflows/pages.yml</span><em>optional Pages deploy</em></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ETHICS ============================== -->
+    <section class="view" data-view="ethics" aria-labelledby="ethics-title" hidden>
+      <div class="wrap page-head">
+        <span class="eyebrow reveal"><span class="pulse-dot warn"></span> Read before you run anything</span>
+        <h1 id="ethics-title" class="reveal">Consent is not <span class="grad">optional.</span></h1>
+        <p class="lede reveal">
+          This project demonstrates a real vulnerability in two messengers used by billions of
+          people. It is published for education, defence and security research.
+        </p>
+      </div>
+
+      <div class="wrap section">
+        <div class="rules">
+          <article class="rule glass reveal" data-spotlight>
+            <span class="rule-no mono">01</span>
+            <h3>Track only what you own</h3>
+            <p>Use your own account and your own devices. Monitoring another person's handset without explicit, informed consent is surveillance and may be a criminal offence in your jurisdiction.</p>
+          </article>
+          <article class="rule glass reveal" data-spotlight>
+            <span class="rule-no mono">02</span>
+            <h3>Never publish identifiers</h3>
+            <p>Phone numbers, JIDs, profile pictures and device counts are personal data. Use privacy mode before screenshots, streams or talks.</p>
+          </article>
+          <article class="rule glass reveal" data-spotlight>
+            <span class="rule-no mono">03</span>
+            <h3>Disclose, don't weaponise</h3>
+            <p>The responsible path is coordinated disclosure and defence. Do not ship this as a service, product, or anything that helps someone track people covertly.</p>
+          </article>
+          <article class="rule glass reveal" data-spotlight>
+            <span class="rule-no mono">04</span>
+            <h3>Keep credentials local</h3>
+            <p>The <code class="inline-code">auth_info_baileys/</code> folder holds live session credentials. It is git-ignored for a reason — never commit it, never upload it.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="split protect">
+          <div class="split-copy reveal">
+            <span class="kicker">If you are a user, not a researcher</span>
+            <h2>How to reduce your exposure</h2>
+            <ol class="protect-list">
+              <li><strong>Block unknown account messages</strong> in WhatsApp under Settings → Privacy → Advanced. It can limit probe spam from unknown numbers.</li>
+              <li><strong>Understand the limit:</strong> WhatsApp does not disclose what counts as high volume, so rate-limiting alone is not a complete fix.</li>
+              <li><strong>Read receipts are not the issue.</strong> Turning them off does not stop the protocol-level acknowledgement this attack times.</li>
+            </ol>
+            <p class="fine">Status as of December 2025: the vulnerability remains exploitable in WhatsApp and Signal.</p>
+          </div>
+          <div class="glass shield-card reveal" data-spotlight>
+            <span class="shield" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 2.5l8.5 4v6.1c0 5.2-3.6 7.7-8.5 8.9-4.9-1.2-8.5-3.7-8.5-8.9V6.5Z"/><path d="m8.6 12 2.3 2.3 4.5-4.6"/></svg>
+            </span>
+            <h3>One setting, partial relief</h3>
+            <p>Settings → Privacy → Advanced → <strong>Block unknown account messages</strong>.</p>
+            <a class="btn btn-glass sm" href="https://github.com/opendipius849-lab/device-activity-tracker#how-to-protect-yourself" target="_blank" rel="noopener noreferrer">Read the full guidance</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <div class="disclaimer strong glass reveal" data-spotlight>
+          <span class="warn-icon" aria-hidden="true">!</span>
+          <div>
+            <strong>Educational and security-research use only.</strong>
+            <p>No warranty. No support for misuse. If your intent is to monitor a person without their knowledge, this project is not for you.</p>
+          </div>
+          <a class="btn btn-primary sm" href="https://github.com/opendipius849-lab/device-activity-tracker" target="_blank" rel="noopener noreferrer">Repository</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#/overview" data-route="overview">
+          <span class="brand-mark small" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="4.2" class="mark-core"/><circle cx="20" cy="20" r="10" class="mark-ring r1"/><circle cx="20" cy="20" r="16" class="mark-ring r2"/></svg>
+          </span>
+          <span class="brand-text"><span class="brand-name">Device Activity Tracker</span></span>
+        </a>
+        <p>A proof of concept for the “Careless Whisper” privacy research. Built with TypeScript, Node.js, React and Baileys.</p>
+        <span class="footer-status"><i></i><span id="footerState">Client-side only</span> · <span id="clock">--:--:--</span></span>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <div>
+          <h4>Explore</h4>
+          <a href="#/overview" data-route="overview">Overview</a>
+          <a href="#/mechanism" data-route="mechanism">Mechanism</a>
+          <a href="#/demo" data-route="demo">Live demo</a>
+          <a href="#/findings" data-route="findings">Findings</a>
+        </div>
+        <div>
+          <h4>Project</h4>
+          <a href="#/deploy" data-route="deploy">Deploy</a>
+          <a href="#/ethics" data-route="ethics">Ethics</a>
+          <a href="https://github.com/opendipius849-lab/device-activity-tracker" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://github.com/opendipius849-lab/device-activity-tracker/issues" target="_blank" rel="noopener noreferrer">Issues ↗</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a href="https://github.com/opendipius849-lab/device-activity-tracker/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License ↗</a>
+          <a href="#/ethics" data-route="ethics">Disclaimer</a>
+          <span class="muted">Not affiliated with Meta or Signal Messenger.</span>
+        </div>
+      </nav>
+    </div>
+    <div class="wrap footer-base">
+      <span>© <span id="year">2026</span> Device Activity Tracker · Research build</span>
+      <button class="to-top" type="button" id="toTop">Back to top <span aria-hidden="true">↑</span></button>
+    </div>
+  </footer>
+
+  <!-- command palette -->
+  <div class="palette" id="palette" hidden>
+    <div class="palette-backdrop" data-palette-close></div>
+    <div class="palette-box glass" role="dialog" aria-modal="true" aria-label="Quick navigation">
+      <div class="palette-input">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="paletteInput" type="text" placeholder="Jump to a section…" autocomplete="off" spellcheck="false" aria-controls="paletteList" aria-autocomplete="list" />
+        <kbd>esc</kbd>
+      </div>
+      <ul class="palette-list" id="paletteList" role="listbox" aria-label="Sections"></ul>
+      <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="wrap section"><div class="glass card"><h2>JavaScript is off</h2><p>This page uses JavaScript for navigation and the animated simulation. You can still <a href="https://github.com/opendipius849-lab/device-activity-tracker">read the repository</a>, or enable JavaScript to explore the site.</p></div></div>
+  </noscript>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
