@@ -689,19 +689,22 @@ docker run --rm -p 8080:8080 dat-site</code><button class="copy-btn" type="butto
 
           <div class="tab-panel glass" role="tabpanel" id="tab-railway" aria-labelledby="tabbtn-railway" data-tabpanel="railway" hidden>
             <h3>Railway</h3>
-            <p>Railway builds from a Dockerfile automatically. Set the service <strong>Root Directory</strong> to <code class="inline-code">/site</code> so it uses the landing page Dockerfile instead of the backend one.</p>
-            <pre class="code"><code># Option A — dashboard
-# New Project → Deploy from GitHub repo → Settings
-#   Root Directory: site
-#   Networking   → Generate Domain (target port 8080)
+            <p>Railway builds the repository root by default. The root <code class="inline-code">railway.json</code> and <code class="inline-code">Dockerfile.site</code> make that build serve this site, so a normal deploy is enough — no dashboard changes needed.</p>
+            <pre class="code"><code># Option A — deploy the repo as it is
+# Pushing to the connected branch rebuilds the service,
+# and nginx serves the site on the generated domain (port 8080).
 
-# Option B — CLI
+# Option B — choose the folder in the dashboard
+# Service → Settings → Root Directory: site
+# Networking → Generate Domain (target port 8080)
+
+# Option C — CLI
 npm i -g @railway/cli
 cd site
 railway login
 railway init
 railway up</code><button class="copy-btn" type="button" aria-label="Copy commands">Copy</button></pre>
-            <p class="fine">The bundled <code class="inline-code">railway.json</code> pins the Dockerfile builder and sets a health check on <code class="inline-code">/</code>.</p>
+            <p class="fine">If your domain still answers <strong>“Cannot GET /”</strong>, the service is building the backend image on port 3001 instead: redeploy the latest commit, or set its Root Directory to <code class="inline-code">site</code>.</p>
           </div>
 
           <div class="tab-panel glass" role="tabpanel" id="tab-fly" aria-labelledby="tabbtn-fly" data-tabpanel="fly" hidden>
@@ -754,6 +757,7 @@ docker compose up --build
             <li><span>site/assets/example.png</span><em>interface screenshot</em></li>
             <li><span>site/Dockerfile · nginx.conf</span><em>static container on :8080</em></li>
             <li><span>site/railway.json · fly.toml</span><em>platform configs</em></li>
+            <li><span>railway.json · Dockerfile.site</span><em>makes a root Railway build serve the site</em></li>
             <li><span>.github/workflows/pages.yml</span><em>optional Pages deploy</em></li>
           </ul>
         </div>
