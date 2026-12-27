@@ -87,6 +87,13 @@ the React client. The machine came up serving an API, so there was no page to lo
 Use this folder's config (nginx on 8080) for the landing page, and `docker compose`
 or a multi-stage image if you want to host the actual tracker.
 
+## Cache busting
+
+`index.html` references `assets/style.css?v=3` and `assets/app.js?v=3`. Bump the
+version in both places whenever you change those files, so returning visitors do
+not keep an old script from cache. HTML is served with `expires -1` (revalidate)
+and assets with a one-hour cache.
+
 ## Content rules
 
 The page presents the project as security research. Keep the disclaimers, the ethics
